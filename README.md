@@ -60,6 +60,13 @@ curl http://localhost:8080/health
 
 The service creates `stellar_fees.db` in the working directory on first run.
 
+## Hosted instance
+
+There is no public hosted instance of Stellar Fee Tracker right now. The Render
+services named in [`render.yaml`](render.yaml) are not deployed, so the
+`*.onrender.com` URLs return `404`. Run the service yourself with the quickstart
+above, Docker, or deploy your own [Render Blueprint](https://render.com/docs/blueprint-spec).
+
 ## Configuration Reference
 
 All configuration is via environment variables. Copy `.env.example` to `.env` and adjust.
