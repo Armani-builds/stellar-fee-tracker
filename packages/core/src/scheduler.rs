@@ -151,29 +151,33 @@ async fn poll_once(
         }
     }
 
-    // Run insights engine
-    {
+    // Run insights engine. Release the write guard before alert dispatch so
+    // insight reads are not blocked by alert DB or webhook work.
+    let update = {
         let mut engine = insights_engine.write().await;
         match engine.process_fee_data(&points).await {
-            Ok(update) => {
-                tracing::info!(
-                    "Insights updated — {} points processed, short-term avg: {:.1} stroops",
-                    update.data_points_processed,
-                    update.insights.rolling_averages.short_term.value,
-                );
-                if let Some(m) = metrics {
-                    m.current_avg_fee
-                        .set(update.insights.rolling_averages.short_term.value);
-                    m.spikes_detected_total
-                        .inc_by(update.insights.congestion_trends.recent_spikes.len() as f64);
-                }
-                if let Some(manager) = alert_manager {
-                    manager.check_and_dispatch(&update).await;
-                }
-            }
+            Ok(update) => Some(update),
             Err(err) => {
                 tracing::error!("Insights engine error: {}", err);
+                None
             }
+        }
+    };
+
+    if let Some(update) = update {
+        tracing::info!(
+            "Insights updated — {} points processed, short-term avg: {:.1} stroops",
+            update.data_points_processed,
+            update.insights.rolling_averages.short_term.value,
+        );
+        if let Some(m) = metrics {
+            m.current_avg_fee
+                .set(update.insights.rolling_averages.short_term.value);
+            m.spikes_detected_total
+                .inc_by(update.insights.congestion_trends.recent_spikes.len() as f64);
+        }
+        if let Some(manager) = alert_manager {
+            manager.check_and_dispatch(&update).await;
         }
     }
 
