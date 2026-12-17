@@ -136,7 +136,22 @@ impl Config {
             .unwrap_or(5);
 
         // -------- API key --------
-        let api_key = get("API_KEY").filter(|v| !v.trim().is_empty());
+        let api_key = match get("API_KEY") {
+            Some(raw) => {
+                let trimmed = raw.trim();
+                if trimmed.is_empty() {
+                    None
+                } else if trimmed.len() < 16 {
+                    return Err(format!(
+                        "API_KEY must be at least 16 characters, got {}",
+                        trimmed.len()
+                    ));
+                } else {
+                    Some(trimmed.to_string())
+                }
+            }
+            None => None,
+        };
 
         // -------- Rate limiting --------
         let rate_limit_per_minute = get("RATE_LIMIT_PER_MINUTE")
@@ -433,9 +448,9 @@ mod tests {
     #[test]
     fn api_key_reads_from_env() {
         let cli = make_cli("testnet", None);
-        let env = HashMap::from([("API_KEY", "secret")]);
+        let env = HashMap::from([("API_KEY", "  0123456789abcdef  ")]);
         let config = Config::from_sources_with_overrides(&cli, &env).unwrap();
-        assert_eq!(config.api_key.as_deref(), Some("secret"));
+        assert_eq!(config.api_key.as_deref(), Some("0123456789abcdef"));
     }
 
     #[test]
