@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Stellar Fee Tracker is maintained as a TypeScript monorepo (`@stellar-fee-tracker/core`, `@stellar-fee-tracker/ui`, and `@stellar-fee-tracker/devkit`). Security fixes are applied to the latest release line on the `main` branch.
+Stellar Fee Tracker is a Rust workspace (`packages/core`, the `stellar-fee-tracker` service, and `packages/devkit`, the `stellar-devkit` crate) with a Next.js dashboard in `packages/ui`. Security fixes are applied to the latest release line on the `main` branch.
 
 | Version | Supported |
 | ------- | --------- |

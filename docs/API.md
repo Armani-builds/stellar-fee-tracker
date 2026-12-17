@@ -836,4 +836,5 @@ Common HTTP status codes:
 | `422` | Unprocessable entity — valid JSON but semantically invalid |
 | `429` | Too many requests — rate limit exceeded |
 | `500` | Internal server error — unexpected failure |
-| `503` | Service unavailable — Horizon unreachable |
+| `502` | Bad gateway — Horizon unreachable or returned an error |
+| `503` | Service unavailable — the service has no data yet / is not ready |
