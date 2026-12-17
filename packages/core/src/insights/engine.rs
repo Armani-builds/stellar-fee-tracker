@@ -301,12 +301,15 @@ impl FeeInsightsEngine {
 
     /// Get congestion trends
     pub fn get_congestion_trends(&self) -> CongestionTrends {
-        CongestionTrends {
-            current_trend: TrendIndicator::Normal,
-            congestion_level: CongestionLevel::Low,
-            recent_spikes: self.detector.get_recent_spikes(),
-            trend_strength: self.detector.calculate_trend_strength(),
-            predicted_duration: None,
+        match &self.last_insights {
+            Some(insights) => insights.congestion_trends.clone(),
+            None => CongestionTrends {
+                current_trend: TrendIndicator::Normal,
+                congestion_level: CongestionLevel::Low,
+                recent_spikes: self.detector.get_recent_spikes(),
+                trend_strength: self.detector.calculate_trend_strength(),
+                predicted_duration: None,
+            },
         }
     }
 
