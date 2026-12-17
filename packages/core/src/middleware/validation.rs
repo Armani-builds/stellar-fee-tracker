@@ -5,6 +5,7 @@ use crate::recommendation::types::RecommendRequest;
 
 const MAX_FEE_UPPER_BOUND: u64 = 100_000_000;
 const MAX_TARGET_LEDGERS: u32 = 100;
+const MIN_BASE_FEE: u64 = 100;
 
 pub fn validate_recommend_request(
     req: &RecommendRequest,
@@ -32,6 +33,17 @@ pub fn validate_recommend_request(
                         "error": format!(
                             "max_fee must not exceed {} stroops, got {}",
                             MAX_FEE_UPPER_BOUND, v
+                        )
+                    }),
+                ));
+            }
+            Ok(v) if v < MIN_BASE_FEE => {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    json!({
+                        "error": format!(
+                            "max_fee must be at least {} stroops (the network base fee), got {}",
+                            MIN_BASE_FEE, v
                         )
                     }),
                 ));

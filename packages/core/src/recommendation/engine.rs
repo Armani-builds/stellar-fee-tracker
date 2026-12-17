@@ -17,6 +17,7 @@ use super::types::{
 };
 
 const MAX_TARGET_LEDGERS: u32 = 100;
+const MIN_BASE_FEE: u64 = 100;
 
 pub struct FeeRecommendationEngine {
     fee_store: Arc<RwLock<FeeHistoryStore>>,
@@ -131,7 +132,8 @@ impl FeeRecommendationEngine {
         let final_fee = match max_fee {
             Some(max) => adjusted.min(max),
             None => adjusted,
-        };
+        }
+        .max(MIN_BASE_FEE);
 
         let confidence = self
             .estimate_inclusion_probability(final_fee, &sorted, target_ledgers as u8)
