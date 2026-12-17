@@ -644,7 +644,7 @@ impl FeeRepository {
             "SELECT id, config_id, alert_type, severity, peak_fee, baseline_fee, spike_ratio, webhook_url, delivered, triggered_at, correlation_id
              FROM alert_events
              WHERE {}
-             ORDER BY triggered_at DESC
+             ORDER BY triggered_at DESC, id DESC
              LIMIT ? OFFSET ?",
             conditions.join(" AND ")
         );
