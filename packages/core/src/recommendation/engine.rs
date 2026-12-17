@@ -32,12 +32,13 @@ impl FeeRecommendationEngine {
         insights_engine: Option<Arc<RwLock<FeeInsightsEngine>>>,
         config: RecommendationConfig,
     ) -> Self {
+        let cache_ttl_secs = config.cache_ttl_secs;
         Self {
             fee_store,
             insights_engine,
             repository: None,
             config,
-            cache: RwLock::new(RecommendationCache::new(10)),
+            cache: RwLock::new(RecommendationCache::new(cache_ttl_secs)),
         }
     }
 
