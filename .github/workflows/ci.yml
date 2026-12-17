@@ -44,7 +44,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Run Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
         env:
           STELLAR_NETWORK: testnet
           POLL_INTERVAL_SECONDS: "60"
@@ -76,7 +76,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Run all tests
-        run: cargo test --all
+        run: cargo test --all --locked
 
   # ---------------------------------------------------------------------------
   # Job 3: build — verify the release binary compiles cleanly.
@@ -100,7 +100,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Build release binary
-        run: cargo build --release
+        run: cargo build --release --locked
         env:
           STELLAR_NETWORK: testnet
           POLL_INTERVAL_SECONDS: "60"
