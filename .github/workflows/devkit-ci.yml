@@ -37,19 +37,20 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@master
+      - name: Install Rust (rust-toolchain.toml)
+        uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          # Mirrors rust-toolchain.toml (#984).
-          toolchain: 1.99.1
-          components: rustfmt, clippy
+          # Reads channel + components from rust-toolchain.toml, the single source of truth (#1454).
+          cache: false
+          rustflags: ""
+      # Restore the cache before fmt/clippy so clippy's compile is cached (#1458).
+      - uses: Swatinem/rust-cache@v2
       - name: Check formatting
         if: matrix.os == 'ubuntu-latest'
         run: cargo fmt --check -p stellar-devkit
       - name: Run Clippy
         if: matrix.os == 'ubuntu-latest'
         run: cargo clippy -p stellar-devkit --all-targets -- -D warnings
-      - uses: Swatinem/rust-cache@v2
       - name: Run Cargo Check
         run: cargo check -p stellar-devkit
       - name: Run Cargo Test

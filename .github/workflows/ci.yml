@@ -30,12 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust (1.99.1 + rustfmt + clippy)
-        uses: dtolnay/rust-toolchain@master
+      - name: Install Rust (rust-toolchain.toml)
+        uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          # Mirrors rust-toolchain.toml (#984).
-          toolchain: 1.99.1
-          components: rustfmt, clippy
+          # Reads channel + components from rust-toolchain.toml, the single source of truth (#1454).
+          cache: false
+          rustflags: ""
 
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2
@@ -66,11 +66,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust (1.99.1)
-        uses: dtolnay/rust-toolchain@master
+      - name: Install Rust (rust-toolchain.toml)
+        uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          # Mirrors rust-toolchain.toml (#984).
-          toolchain: 1.99.1
+          # Reads channel + components from rust-toolchain.toml, the single source of truth (#1454).
+          cache: false
+          rustflags: ""
 
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2
@@ -90,11 +91,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust (1.99.1)
-        uses: dtolnay/rust-toolchain@master
+      - name: Install Rust (rust-toolchain.toml)
+        uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          # Mirrors rust-toolchain.toml (#984).
-          toolchain: 1.99.1
+          # Reads channel + components from rust-toolchain.toml, the single source of truth (#1454).
+          cache: false
+          rustflags: ""
 
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2

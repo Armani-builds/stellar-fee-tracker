@@ -7,6 +7,8 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
     groups:
       # wiremock is a dev-dependency of both core and devkit; bump them together.
       wiremock:
@@ -32,6 +34,8 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
     groups:
       ui-minor-patch:
         patterns:
@@ -54,6 +58,8 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
     groups:
       actions:
         patterns:

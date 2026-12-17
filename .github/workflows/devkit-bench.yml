@@ -30,13 +30,15 @@ jobs:
         working-directory: packages/devkit
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          # Mirrors rust-toolchain.toml (#984).
-          toolchain: 1.99.1
+          # Reads channel + components from rust-toolchain.toml, the single source of truth (#1454).
+          cache: false
+          rustflags: ""
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: packages/devkit
+          # devkit is a member of the root workspace, so artifacts land in ./target (#1456).
+          workspaces: ". -> target"
       - name: Compile benchmarks
         run: cargo bench --no-run
       - name: Run benchmarks (quick)
