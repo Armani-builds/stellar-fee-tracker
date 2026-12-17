@@ -123,3 +123,7 @@ export interface RecommendRequest {
   /** Desired confidence level as a fraction (e.g. 0.90 for 90%) */
   confidence?: number
 }
+
+/** History windows accepted by the backend's `parse_window` (#1406). */
+export type FeeWindow = '1h' | '6h' | '24h'
+export const FEE_WINDOWS: readonly FeeWindow[] = ['1h', '6h', '24h']

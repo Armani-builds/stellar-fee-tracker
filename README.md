@@ -152,6 +152,7 @@ docker build -t stellar-fee-tracker .
 ```bash
 docker run \
   -e STELLAR_NETWORK=testnet \
+  -e POLL_INTERVAL_SECONDS=30 \
   -e API_PORT=8080 \
   -e DATABASE_URL=sqlite:///data/stellar_fees.db \
   -e ALLOWED_ORIGINS=http://localhost:3000 \

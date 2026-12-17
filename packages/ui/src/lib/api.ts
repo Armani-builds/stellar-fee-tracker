@@ -1,6 +1,7 @@
 import type {
   CurrentFeeResponse,
   FeeHistoryResponse,
+  FeeWindow,
   FeeTrendResponse,
   InsightsResponse,
   RecommendResponse,
@@ -43,17 +44,30 @@ export function resolveApiBase(
   return DEFAULT_BACKEND_URL
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${resolveApiBase()}${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: res.statusText }))
-    throw new Error(err.error || `API error ${res.status} on ${path}`)
+const POST_TIMEOUT_MS = 15_000
+
+async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  // Abort on the caller's signal or after POST_TIMEOUT_MS, whichever comes first.
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), POST_TIMEOUT_MS)
+  if (signal?.aborted) controller.abort()
+  else signal?.addEventListener('abort', () => controller.abort(), { once: true })
+  try {
+    const res = await fetch(`${resolveApiBase()}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: res.statusText }))
+      const message = typeof err?.error === 'string' && err.error ? err.error : ''
+      throw new Error(message || `API error ${res.status} on ${path}`)
+    }
+    return (await res.json()) as T
+  } finally {
+    clearTimeout(timer)
   }
-  return res.json() as Promise<T>
 }
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
@@ -69,8 +83,8 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export const api = {
   currentFees:  (signal?: AbortSignal)               => get<CurrentFeeResponse>('/fees/current', signal),
-  feeHistory:   (window = '1h', signal?: AbortSignal) => get<FeeHistoryResponse>(`/fees/history?window=${window}`, signal),
+  feeHistory:   (window: FeeWindow = '1h', signal?: AbortSignal) => get<FeeHistoryResponse>(`/fees/history?window=${window}`, signal),
   feeTrend:     (signal?: AbortSignal)               => get<FeeTrendResponse>('/fees/trend', signal),
   insights:     (signal?: AbortSignal)               => get<InsightsResponse>('/insights', signal),
-  recommend:    (body: RecommendRequest) => post<RecommendResponse>('/fees/recommend', body),
+  recommend:    (body: RecommendRequest, signal?: AbortSignal) => post<RecommendResponse>('/fees/recommend', body, signal),
 }
