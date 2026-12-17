@@ -97,6 +97,8 @@ curl http://localhost:8080/fees/current
 }
 ```
 
+`avg_fee` is Horizon's mean fee charged (`fee_charged.mean`), not the most-common fee.
+
 **Error responses**
 
 | Status | Body | Cause |

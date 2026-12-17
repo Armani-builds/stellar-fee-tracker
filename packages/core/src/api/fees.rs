@@ -38,7 +38,7 @@ impl FeeStatsProvider for HorizonClient {
             base_fee: stats.last_ledger_base_fee,
             min_fee: stats.fee_charged.min,
             max_fee: stats.fee_charged.max,
-            avg_fee: stats.fee_charged.avg,
+            avg_fee: stats.fee_charged.mean,
             percentiles: PercentileFees {
                 p10: stats.fee_charged.p10,
                 p20: stats.fee_charged.p20,
