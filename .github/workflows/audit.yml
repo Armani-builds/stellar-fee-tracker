@@ -1,0 +1,39 @@
+name: Dependency Audit
+
+# Vulnerability audit for Rust and UI dependencies (#1468).
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths: ['**/Cargo.toml', 'Cargo.lock', 'packages/ui/package.json', 'packages/ui/package-lock.json', '.github/workflows/audit.yml']
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+
+jobs:
+  cargo-audit:
+    name: cargo audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit
+
+  npm-audit:
+    name: npm audit (packages/ui)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm audit --audit-level=high
