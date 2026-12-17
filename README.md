@@ -48,7 +48,7 @@ cd stellar-fee-tracker
 # 2. Copy the example environment file and edit as needed
 cp .env.example .env
 
-# 3. (Optional) Set STELLAR_NETWORK to mainnet if needed — default is testnet
+# 3. STELLAR_NETWORK is required; .env.example ships with testnet (change to mainnet if needed)
 #    Edit .env with your preferred settings
 
 # 4. Build and run
@@ -75,7 +75,7 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 | `STORAGE_RETENTION_DAYS` | `u64` | `7` | Days of fee history to retain |
 | `RETRY_ATTEMPTS` | `u32` | `3` | Max Horizon request retries |
 | `BASE_RETRY_DELAY_MS` | `u64` | `1000` | Base delay between retries (ms) |
-| `RATE_LIMIT_PER_MINUTE` | `u32` | `60` | Requests per minute per IP |
+| `RATE_LIMIT_PER_MINUTE` | `u32` | `60` | Requests per minute per client IP. `X-Forwarded-For` is trusted only from loopback, so behind a proxy (compose `frontend`, Render) all users share one bucket; the deploy files raise it to 600 |
 | `ALLOWED_ORIGINS` | `string` | `http://localhost:3000` | CORS allowed origins |
 | `API_KEY` | `string` | _(unset)_ | API key for protected routes; leave empty to disable |
 | `WEBHOOK_URL` | `string` | _(unset)_ | Webhook URL for fee spike alerts; leave empty to disable |

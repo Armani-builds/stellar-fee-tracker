@@ -48,7 +48,6 @@ Thumbs.db
 # ── Test / coverage artefacts ─────────────────────────────────────────────────
 coverage/
 lcov.info
-proptest-regressions/
 
 # ── Misc ──────────────────────────────────────────────────────────────────────
 *.pem

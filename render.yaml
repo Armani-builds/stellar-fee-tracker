@@ -26,6 +26,9 @@ services:
       # The UI proxies API calls server-side, so only the UI origin needs CORS access.
       - key: ALLOWED_ORIGINS
         value: https://stellar-fee-tracker-ui.onrender.com
+      # Behind Render's proxy every client shares one rate-limit bucket (#1412).
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "600"
 
   # ── 2. Frontend — Next.js ───────────────────────────────────────────────────
   - type: web
