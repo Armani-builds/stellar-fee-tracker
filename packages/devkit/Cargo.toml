@@ -1,8 +1,11 @@
 [package]
 name = "stellar-devkit"
-version = "0.1.0"
-edition = "2021"
-rust-version = "1.87"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
 description = "Developer toolkit for testing and simulating the Stellar fee tracker"
 
 [[bin]]
@@ -14,21 +17,21 @@ name = "stellar_devkit"
 path = "src/lib.rs"
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-chrono = "0.4"
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
 once_cell = "1"
-reqwest = "0.11"
+reqwest = { workspace = true }
 rusqlite = "0.30"
-thiserror = "1"
+thiserror = { workspace = true }
 
 # CLI
-clap = { version = "4", features = ["derive"] }
+clap = { workspace = true }
 
 [dev-dependencies]
-tokio = { version = "1", features = ["macros", "rt", "time"] }
-proptest = "1"
-wiremock = "0.5"
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
+proptest = { workspace = true }
+wiremock = { workspace = true }
 criterion = "0.5"
 
 [[bench]]
