@@ -104,9 +104,9 @@ pub struct FeeCharged {
     pub min: String,
     pub max: String,
     /// Horizon exposes the most-common fee as `"mode"` in fee_stats.
-    /// We surface it as `avg_fee` in the public API (typical fee charged).
-    #[serde(rename = "mode")]
-    pub avg: String,
+    pub mode: String,
+    /// Horizon's mean fee charged; surfaced as `avg_fee` in the public API.
+    pub mean: String,
     pub p10: String,
     pub p20: String,
     pub p30: String,
@@ -227,6 +227,7 @@ mod tests {
             "min": "100",
             "max": "5000",
             "mode": "213",
+            "mean": "250.75",
             "p10": "100",
             "p20": "100",
             "p30": "120",
@@ -242,7 +243,8 @@ mod tests {
         let fc: FeeCharged = serde_json::from_str(json).unwrap();
         assert_eq!(fc.min, "100");
         assert_eq!(fc.max, "5000");
-        assert_eq!(fc.avg, "213");
+        assert_eq!(fc.mode, "213");
+        assert_eq!(fc.mean, "250.75");
         assert_eq!(fc.p10, "100");
         assert_eq!(fc.p20, "100");
         assert_eq!(fc.p30, "120");
@@ -264,6 +266,7 @@ mod tests {
                 "min": "100",
                 "max": "5000",
                 "mode": "213",
+                "mean": "250.75",
                 "p10": "100",
                 "p20": "100",
                 "p30": "120",
@@ -279,7 +282,8 @@ mod tests {
         }"#;
         let stats: HorizonFeeStats = serde_json::from_str(json).unwrap();
         assert_eq!(stats.last_ledger_base_fee, "100");
-        assert_eq!(stats.fee_charged.avg, "213");
+        assert_eq!(stats.fee_charged.mode, "213");
+        assert_eq!(stats.fee_charged.mean, "250.75");
         assert_eq!(stats.fee_charged.p50, "150");
         assert_eq!(stats.fee_charged.p95, "800");
         assert_eq!(stats.fee_charged.p99, "1200");
