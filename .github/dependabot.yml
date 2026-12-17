@@ -58,3 +58,20 @@ updates:
       actions:
         patterns:
           - "*"
+
+  # Base images: Dockerfile (rust, debian) and packages/ui/Dockerfile.dev (node).
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: docker
+    directory: "/packages/ui"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"

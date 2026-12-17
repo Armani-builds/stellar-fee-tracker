@@ -5,3 +5,12 @@ target
 node_modules
 **/node_modules
 packages/ui/.next
+# Not needed by the Dockerfile, which copies only Cargo manifests and packages/core.
+packages/ui
+docs
+typed-doc
+.github
+*.md
+*.db
+packages/devkit/tests
+packages/devkit/benches

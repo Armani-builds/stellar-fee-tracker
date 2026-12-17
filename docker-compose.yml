@@ -1,7 +1,6 @@
-version: '3.9'
-
 services:
   backend:
+    restart: unless-stopped
     build:
       context: .            # repo root — gives Docker access to Cargo.toml workspace
       dockerfile: Dockerfile
@@ -25,6 +24,7 @@ services:
       retries: 5
 
   frontend:
+    restart: unless-stopped
     build:
       context: ./packages/ui
       dockerfile: Dockerfile.dev
