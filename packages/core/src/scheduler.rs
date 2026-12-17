@@ -268,17 +268,26 @@ pub async fn fetch_with_retry(
             }
 
             Err(err) => {
-                let backoff_ms = backoff_delay_ms(attempt, base_delay_ms);
+                if attempt + 1 < max_attempts {
+                    let backoff_ms = backoff_delay_ms(attempt, base_delay_ms);
 
-                tracing::warn!(
-                    "Fetch attempt {}/{} failed: {} — retrying in {}ms",
-                    attempt + 1,
-                    max_attempts,
-                    err,
-                    backoff_ms,
-                );
+                    tracing::warn!(
+                        "Fetch attempt {}/{} failed: {} — retrying in {}ms",
+                        attempt + 1,
+                        max_attempts,
+                        err,
+                        backoff_ms,
+                    );
 
-                time::sleep(Duration::from_millis(backoff_ms)).await;
+                    time::sleep(Duration::from_millis(backoff_ms)).await;
+                } else {
+                    tracing::warn!(
+                        "Fetch attempt {}/{} failed: {} — giving up",
+                        attempt + 1,
+                        max_attempts,
+                        err,
+                    );
+                }
             }
         }
     }
@@ -438,17 +447,26 @@ pub async fn fetch_fee_stats_with_retry(
             }
 
             Err(err) => {
-                let backoff_ms = backoff_delay_ms(attempt, base_delay_ms);
+                if attempt + 1 < max_attempts {
+                    let backoff_ms = backoff_delay_ms(attempt, base_delay_ms);
 
-                tracing::warn!(
-                    "fee_stats attempt {}/{} failed: {} — retrying in {}ms",
-                    attempt + 1,
-                    max_attempts,
-                    err,
-                    backoff_ms,
-                );
+                    tracing::warn!(
+                        "fee_stats attempt {}/{} failed: {} — retrying in {}ms",
+                        attempt + 1,
+                        max_attempts,
+                        err,
+                        backoff_ms,
+                    );
 
-                time::sleep(Duration::from_millis(backoff_ms)).await;
+                    time::sleep(Duration::from_millis(backoff_ms)).await;
+                } else {
+                    tracing::warn!(
+                        "fee_stats attempt {}/{} failed: {} — giving up",
+                        attempt + 1,
+                        max_attempts,
+                        err,
+                    );
+                }
             }
         }
     }
