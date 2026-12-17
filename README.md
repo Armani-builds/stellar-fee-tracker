@@ -95,6 +95,18 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 > with `401 Unauthorized`. Leave `API_KEY` unset for local UI development, or place the
 > browser-facing API behind a trusted proxy that supplies the header.
 
+### CLI flags
+
+Flags override the matching environment variables:
+
+| Flag | Overrides | Example |
+|---|---|---|
+| `--network` | `STELLAR_NETWORK` | `--network mainnet` |
+| `--horizon-url` | `HORIZON_URL` | `--horizon-url https://horizon.stellar.org` |
+| `--poll-interval` | `POLL_INTERVAL_SECONDS` | `--poll-interval 30` |
+
+Example: `cargo run --package stellar-fee-tracker -- --network testnet --poll-interval 30`
+
 ## API Overview
 
 | Method | Path | Description |

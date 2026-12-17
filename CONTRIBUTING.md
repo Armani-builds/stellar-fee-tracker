@@ -56,14 +56,17 @@ cp .env.example .env
 cargo run
 ```
 
-Expected output:
+Expected output (timestamps omitted; order may vary):
 
 ```
-INFO core: Configuration loaded: ...
-INFO core: API server listening on 0.0.0.0:8080
-INFO core: Fee polling started (interval: 30s)
-INFO core: Polled fee stats — base: 100, min: 100, max: ...
+INFO stellar_fee_tracker: Configuration loaded: network=Testnet, horizon_url=https://horizon-testnet.stellar.org, poll_interval_seconds=10, ...
+INFO stellar_fee_tracker: Database initialised: sqlite://stellar_fees.db
+INFO stellar_fee_tracker: Horizon client initialized: https://horizon-testnet.stellar.org
+INFO stellar_fee_tracker: API server listening on 0.0.0.0:8080
+INFO stellar_fee_tracker::scheduler: Fee polling started (interval: 10s, max retries: 3, retention: 7d)
 ```
+
+The default poll interval in `packages/core/.env.example` is 10 seconds.
 
 ### Terminal 2 — Next.js frontend
 
@@ -71,7 +74,7 @@ INFO core: Polled fee stats — base: 100, min: 100, max: ...
 cd packages/ui
 cp .env.example .env.local
 # NEXT_PUBLIC_API_URL=/api  ← leave as-is to use the proxy
-npm install
+npm ci
 npm run dev
 ```
 

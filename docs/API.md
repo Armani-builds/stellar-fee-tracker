@@ -2,7 +2,7 @@
 
 Base URL: `http://localhost:8080` (configurable via `API_PORT`)
 
-All endpoints return JSON unless otherwise noted. Successful responses are always `200 OK` with a JSON body. Error responses use standard HTTP status codes and the shape `{"error": "<message>"}`.
+All endpoints return JSON unless otherwise noted. Successful responses use `200 OK` with a JSON body unless noted (`201 Created`, `204 No Content` and `304 Not Modified` are documented per endpoint). Error responses use standard HTTP status codes and the shape `{"error": "<message>"}`.
 
 Responses include the following caching headers where applicable:
 
