@@ -28,7 +28,6 @@ Horizon API  →  Scheduler  →  SQLite store
 
 Dashboard quickstart: start the API (port 8080), then `cd packages/ui && npm ci && npm run dev` and open
 http://localhost:3000/dashboard. `docker compose up` starts the API and the `frontend` service together.
-This project is released under the [LICENSE](LICENSE).
 
 ## Prerequisites
 
@@ -37,6 +36,7 @@ This project is released under the [LICENSE](LICENSE).
 | Rust toolchain | 1.99.1 (pinned) | Install via [rustup](https://rustup.rs/) |
 | SQLite | 3.x | Usually pre-installed on Linux/macOS |
 | (Optional) Docker | 20.x | For container deployment |
+| (Optional) Node.js | 20.x | Only for the dashboard in `packages/ui` |
 
 ## Quickstart
 
@@ -101,7 +101,7 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 |---|---|---|
 | `GET` | `/health` | Service liveness check |
 | `GET` | `/fees/current` | Current fee stats from the most recent Horizon poll |
-| `GET` | `/fees/history` | Paginated fee history from SQLite |
+| `GET` | `/fees/history` | Fee data points for a recent window (`1h`/`6h`/`24h`) with summary |
 | `GET` | `/fees/trend` | Trend direction and rate-of-change over configurable windows |
 | `GET` | `/fees/recommend` | Quick fee recommendation (about 2 ledgers, medium urgency) |
 | `POST` | `/fees/recommend` | Configurable fee recommendation |
@@ -114,7 +114,7 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 | `GET` | `/insights/extremes` | All-time and windowed min/max fees |
 | `GET` | `/insights/congestion` | Congestion score and trend for the current period |
 | `GET` | `/insights/health` | Insights engine status and last-update timestamp |
-| `GET` | `/alerts/config` | Get the current alert configuration |
+| `GET` | `/alerts/config` | List all alert configurations (including disabled) |
 | `POST` | `/alerts/config` | Create an alert configuration |
 | `PATCH` | `/alerts/config/:id` | Partially update an alert configuration |
 | `DELETE` | `/alerts/config/:id` | Disable (soft-delete) an alert configuration |
@@ -137,6 +137,16 @@ cargo test --package stellar-devkit
 
 # Run tests with output
 cargo test --all -- --nocapture
+```
+
+Dashboard checks (Node.js 20+), as run in CI — see [CONTRIBUTING.md](CONTRIBUTING.md#running-tests):
+
+```bash
+cd packages/ui
+npm ci
+npm run lint
+npm test
+npm run build
 ```
 
 ## Docker
@@ -181,3 +191,7 @@ Key points:
 - Write tests for any new functionality
 - Ensure `cargo test --all` passes before submitting a PR
 - PR descriptions must include `Closes #<issue-number>` for any issues being resolved
+
+## License
+
+This project is released under the [MIT License](LICENSE).
