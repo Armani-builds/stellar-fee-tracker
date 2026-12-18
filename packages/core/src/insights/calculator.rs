@@ -7,27 +7,36 @@ use crate::insights::{config::AverageConfig, error::InsightsError, types::*};
 
 /// Circular buffer for efficient storage of fee data points
 #[derive(Debug, Clone)]
-struct CircularBuffer<T> {
-    data: VecDeque<T>,
+struct CircularBuffer {
+    data: VecDeque<FeeDataPoint>,
     max_size: usize,
+    truncated_through: Option<DateTime<Utc>>,
 }
 
-impl<T> CircularBuffer<T> {
+impl CircularBuffer {
     fn new(max_size: usize) -> Self {
         Self {
             data: VecDeque::with_capacity(max_size),
             max_size,
+            truncated_through: None,
         }
     }
 
-    fn push(&mut self, item: T) {
+    fn push(&mut self, item: FeeDataPoint) {
         if self.data.len() >= self.max_size {
-            self.data.pop_front();
+            if let Some(dropped) = self.data.pop_front() {
+                if self
+                    .truncated_through
+                    .map_or(true, |timestamp| dropped.timestamp > timestamp)
+                {
+                    self.truncated_through = Some(dropped.timestamp);
+                }
+            }
         }
         self.data.push_back(item);
     }
 
-    fn iter(&self) -> impl Iterator<Item = &T> {
+    fn iter(&self) -> impl Iterator<Item = &FeeDataPoint> {
         self.data.iter()
     }
 
@@ -44,7 +53,7 @@ impl<T> CircularBuffer<T> {
 pub struct RollingAverageCalculator {
     #[allow(dead_code)]
     config: AverageConfig,
-    windows: HashMap<TimeWindow, CircularBuffer<FeeDataPoint>>,
+    windows: HashMap<TimeWindow, CircularBuffer>,
     time_windows: Vec<TimeWindow>,
 }
 
@@ -96,6 +105,13 @@ impl RollingAverageCalculator {
                 } else {
                     break;
                 }
+            }
+
+            if buffer
+                .truncated_through
+                .map_or(false, |timestamp| timestamp < window_start)
+            {
+                buffer.truncated_through = None;
             }
         }
     }
@@ -153,7 +169,10 @@ impl RollingAverageCalculator {
         let average = total_fee as f64 / sample_count as f64;
 
         // Determine if this is a partial result (insufficient samples)
-        let is_partial = sample_count < time_window.min_samples;
+        let is_partial = sample_count < time_window.min_samples
+            || buffer.truncated_through.map_or(false, |timestamp| {
+                timestamp >= calculated_at - time_window.duration
+            });
 
         Ok(AverageResult {
             value: average,

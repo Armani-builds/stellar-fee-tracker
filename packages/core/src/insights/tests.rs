@@ -263,6 +263,51 @@ mod tests {
     }
 
     #[test]
+    fn test_rolling_average_marks_capped_buffer_partial() {
+        let config = AverageConfig {
+            max_buffer_size: 2,
+            min_samples_for_calculation: 1,
+        };
+        let time_windows = vec![
+            TimeWindow {
+                name: "short_term".to_string(),
+                duration: Duration::hours(24),
+                min_samples: 1,
+            },
+            TimeWindow {
+                name: "medium_term".to_string(),
+                duration: Duration::hours(24),
+                min_samples: 1,
+            },
+            TimeWindow {
+                name: "six_hour".to_string(),
+                duration: Duration::hours(24),
+                min_samples: 1,
+            },
+            TimeWindow {
+                name: "long_term".to_string(),
+                duration: Duration::hours(24),
+                min_samples: 1,
+            },
+        ];
+        let mut calculator = RollingAverageCalculator::new(config, time_windows);
+        let now = Utc::now();
+
+        for i in 0..3 {
+            calculator.add_data_point(FeeDataPoint {
+                fee_amount: (i + 1) * 100,
+                timestamp: now + Duration::seconds(i as i64),
+                transaction_hash: format!("hash{}", i),
+                ledger_sequence: i + 1,
+            });
+        }
+
+        let averages = calculator.calculate_averages().unwrap();
+        assert_eq!(averages.long_term.sample_count, 2);
+        assert!(averages.long_term.is_partial);
+    }
+
+    #[test]
     fn test_rolling_average_empty_dataset() {
         let config = AverageConfig::default();
         let time_windows = vec![
