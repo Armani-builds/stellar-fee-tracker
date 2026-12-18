@@ -18,12 +18,17 @@ const ENV_POLLING_INTERVAL: &str = "DEVKIT_POLLING_INTERVAL_SECS";
 pub fn apply_env_overrides(
     mut config: DevkitConfig,
     env: &std::collections::HashMap<String, String>,
-) -> DevkitConfig {
+) -> Result<DevkitConfig, String> {
     if let Some(url) = env.get(ENV_HORIZON_URL) {
         config.horizon_url = url.clone();
     }
-    if let Some(interval) = env.get(ENV_POLLING_INTERVAL).and_then(|v| v.parse().ok()) {
+    if let Some(interval_str) = env.get(ENV_POLLING_INTERVAL) {
+        let interval = interval_str.parse::<u64>()
+            .map_err(|_| format!("invalid {}: expected a positive integer", ENV_POLLING_INTERVAL))?;
+        if interval == 0 {
+            return Err(format!("{} must be positive", ENV_POLLING_INTERVAL));
+        }
         config.polling_interval_secs = interval;
     }
-    config
+    Ok(config)
 }
