@@ -29,9 +29,10 @@ pub fn ramp(
         return Vec::new();
     }
     if ledgers == 1 {
+        let fee = from_fee.min(max_fee);
         return vec![FeeRecord {
             ledger: start,
-            fee_charged: from_fee,
+            fee_charged: fee,
             max_fee,
         }];
     }
@@ -76,9 +77,9 @@ pub fn random_walk(
     base_fee: i64,
     spread: i64,
     seed: u64,
-) -> Vec<FeeRecord> {
+) -> Result<Vec<FeeRecord>, String> {
     if seed == 0 {
-        return flat(ledgers, start, base_fee, base_fee);
+        return Err("seed must be non-zero for random walk".to_string());
     }
     let mut rng = seed;
     let mut state = base_fee;
@@ -87,13 +88,13 @@ pub fn random_walk(
             let noise = (next_unit(&mut rng) * 2.0 - 1.0) * spread as f64;
             state = (state as f64 + noise).round() as i64;
             state = state.clamp(base_fee - spread.abs(), base_fee + spread.abs());
-            FeeRecord {
+            Ok(FeeRecord {
                 ledger: start.saturating_add(offset),
                 fee_charged: state,
                 max_fee: state,
-            }
+            })
         })
-        .collect()
+        .collect::<Result<Vec<FeeRecord>, String>>()
 }
 
 pub fn burst(
@@ -104,6 +105,7 @@ pub fn burst(
     from: usize,
     to: usize,
 ) -> Vec<FeeRecord> {
+    let (from, to) = if from >= to { (to, from) } else { (from, to) };
     let base = flat(ledgers, start, base_fee, base_fee);
     base.into_iter()
         .enumerate()
