@@ -4,6 +4,8 @@ import { DashboardShell } from "./DashboardShell";
 
 describe("DashboardShell", () => {
   it("announces the initial loading state to assistive technology", () => {
+describe("DashboardShell loading state", () => {
+  it("announces loading fee data while marking the main region busy", () => {
     render(
       <DashboardShell
         initialData={{
@@ -17,6 +19,9 @@ describe("DashboardShell", () => {
     );
 
     expect(screen.getByRole("status")).toHaveTextContent("Loading fee data");
+    expect(
+      screen.getByRole("status", { name: "Loading fee data" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
   });
 });
