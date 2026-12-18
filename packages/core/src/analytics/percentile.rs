@@ -4,8 +4,10 @@ pub fn percentile_nearest(sorted: &[u64], p: u8) -> u64 {
     if sorted.is_empty() {
         return 0;
     }
-    let idx = ((p as f64 / 100.0) * sorted.len() as f64).ceil() as usize;
-    sorted[idx.saturating_sub(1).min(sorted.len() - 1)]
+    let percentile = usize::from(p.min(100));
+    let len = sorted.len();
+    let rank = ((len / 100) * percentile + (((len % 100) * percentile + 99) / 100)).max(1);
+    sorted[rank - 1]
 }
 
 /// Compute percentile shift between two sorted fee slices.
@@ -25,6 +27,7 @@ pub fn percentile_shift(short_sorted: &[u64], long_sorted: &[u64], p: u8) -> Opt
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
 
     #[test]
     fn percentile_nearest_basic() {
@@ -37,6 +40,24 @@ mod tests {
     #[test]
     fn percentile_nearest_empty() {
         assert_eq!(percentile_nearest(&[], 50), 0);
+    }
+
+    #[test]
+    fn percentile_nearest_avoids_rounding_up_exact_ranks() {
+        let data_50: Vec<u64> = (1..=50).collect();
+        let data_25: Vec<u64> = (1..=25).collect();
+
+        assert_eq!(percentile_nearest(&data_50, 14), 7);
+        assert_eq!(percentile_nearest(&data_25, 28), 7);
+    }
+
+    proptest! {
+        #[test]
+        fn percentile_nearest_matches_integer_rank(percentile in 0u8..=100, len in 1usize..=200) {
+            let data: Vec<u64> = (1..=len as u64).collect();
+            let rank = ((usize::from(percentile) * len + 99) / 100).max(1);
+            prop_assert_eq!(percentile_nearest(&data, percentile), data[rank - 1]);
+        }
     }
 
     #[test]

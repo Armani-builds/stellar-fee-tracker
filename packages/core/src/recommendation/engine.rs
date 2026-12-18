@@ -480,9 +480,7 @@ fn percentile_value(sorted: &[u64], percentile: usize) -> u64 {
     if sorted.is_empty() {
         return 100;
     }
-    let n = sorted.len();
-    let rank = ((percentile * n).saturating_add(99) / 100).max(1);
-    sorted[rank - 1]
+    percentile_nearest(sorted, percentile.min(100) as u8)
 }
 
 #[cfg(test)]

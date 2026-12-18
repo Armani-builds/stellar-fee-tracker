@@ -14,6 +14,7 @@ use serde_json::{json, Value};
 use tokio::sync::{Mutex, RwLock};
 
 use super::headers::{cache_control, compute_etag, if_none_match_matches, last_modified};
+use crate::analytics::percentile::percentile_nearest;
 use crate::cache::ResponseCache;
 use crate::congestion::wait_advisory::{compute_wait_advisory, WaitAdvisory};
 use crate::error::AppError;
@@ -316,18 +317,9 @@ fn compute_summary(fees: &[FeeDataPoint]) -> FeeSummary {
         min: values[0],
         max: values[len - 1],
         avg: sum as f64 / len as f64,
-        p50: percentile_nearest_rank(&values, 50),
-        p95: percentile_nearest_rank(&values, 95),
+        p50: percentile_nearest(&values, 50),
+        p95: percentile_nearest(&values, 95),
     }
-}
-
-fn percentile_nearest_rank(sorted: &[u64], percentile: usize) -> u64 {
-    if sorted.is_empty() {
-        return 0;
-    }
-    let n = sorted.len();
-    let rank = ((percentile * n).saturating_add(99) / 100).max(1);
-    sorted[rank - 1]
 }
 
 #[derive(Debug, Serialize, Deserialize)]
