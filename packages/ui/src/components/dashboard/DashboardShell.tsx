@@ -113,7 +113,11 @@ export function DashboardShell({ initialData }: Props) {
     return (
       <div className="min-h-screen bg-bg-base grid-bg">
         <TopBar lastUpdated={lastUpdated} isRefreshing={true} onRefresh={() => {}} />
-        <main className="max-w-[1400px] mx-auto px-4 py-6 space-y-6">
+        <main
+          className="max-w-[1400px] mx-auto px-4 py-6 space-y-6"
+          aria-busy="true"
+        >
+          <p role="status" className="sr-only">Loading fee data</p>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map(i => (
               <div key={i} className="card p-5 animate-pulse">
